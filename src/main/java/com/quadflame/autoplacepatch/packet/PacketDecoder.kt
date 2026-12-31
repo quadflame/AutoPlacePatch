@@ -3,6 +3,7 @@ package com.quadflame.autoplacepatch.packet
 import com.quadflame.autoplacepatch.AutoPlacePatch
 import com.quadflame.autoplacepatch.config.Permissions
 import com.quadflame.autoplacepatch.config.Settings
+import com.quadflame.autoplacepatch.event.AutoPlaceFlagEvent
 import io.netty.channel.ChannelDuplexHandler
 import io.netty.channel.ChannelHandlerContext
 import net.minecraft.server.v1_8_R3.*
@@ -222,6 +223,9 @@ class PacketDecoder(
             sentBlock = true
             return true
         }
+
+        // Lets other plugins record the flag (we're on the Netty thread, hence an async event)
+        Bukkit.getPluginManager().callEvent(AutoPlaceFlagEvent(player))
 
         // Alerts staff members of auto-place behavior
         if (settings.shouldAlert()) {
